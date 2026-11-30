@@ -1,0 +1,298 @@
+﻿{
+  "_version": "1.2",
+  "_description": "Textos de ayuda refinados con detalles de comportamiento interno (ventanas de tiempo, stride, etc).",
+  "sendToPLC": {
+    "vision": {
+      "class_condition": "Nombre exacto de la clase a detectar (como se definió en el entrenamiento). Ej: 'Mancha', 'Raya'.",
+      "detection_only": "Modo Básico: Solo con que esa clase se detecte, sin importar parametros con el tamaño, la confianza, la repetitividad y demás... la regla salta...\n\nModo Avanzado: La regla salta si se cumplen todos los criterios que se configuren.",
+      "min_count": "Si hay menos de esas apariciones, la regla no se cumple. \n\nMenos apariciones de una mancha de X parámetros que se siguen definiendo abajo",
+      "max_count": "Umbral superior de cantidad. Se activa si (nº objetos <= este valor). Útil para alertas de 'exceso de defectos'.",
+      "min_area": "Filtro de tamaño: Ignora objetos con área menor a este valor antes de contar.",
+      "max_area": "Filtro de tamaño: Ignora objetos con área mayor a este valor. Útil para descartar falsos positivos enormes o manchas irrelevantes.",
+      "area_unit": "Unidad de los filtros de área: 'px' (píxeles reales de imagen) o 'cm' (centímetros cuadrados, requiere calibración previa).",
+      "min_conf": "Filtro de confianza (0.0 a 1.0). Descarta detecciones con certeza baja. Recomendado: 0.5 - 0.7.",
+      "window_sec": "Ventana de acumulación (s). Importante: el sistema usa 2 modos internos: corto (<= 3 s) para reacción rápida, o largo (> 3 s) que se fija automáticamente a 30 s para más estabilidad.",
+      "sector": "Filtrado por zona: Número de sector (0, 1, 2...) donde debe estar el objeto para contar. Dejar vacío para 'Toda la imagen'."
+    },
+    "plc": {
+      "preset": "Carga rápida: Selecciona un PLC pre-configurado de la lista 'Presets PLC' para no escribir IPs manualmente.",
+      "manual_toggle": "Modo experto: Permite escribir direcciones de memoria 'crudas' fuera de los estándares predefinidos.",
+      "ip_optional": "Sobreescribir IP: Úsalo solo si este PLC específico tiene una IP distinta a la del preset seleccionado.",
+      "connection_params": "Ajuste fino de hardware: Rack y Slot de la CPU Siemens. (Por defecto Rack 0, Slot 1/2).",
+      "byte_bit_value": "Dirección exacta del bit: Byte (ej: 100) y Bit (0-7). El sistema leerá si es 1 (True) o 0 (False).",
+      "label_optional": "Alias: Nombre legible para los logs (ej: 'Sensor_Puerta'). Facilita el diagnóstico.",
+      "read_mode": "Interpretación: 'Bit' para señales digitales (On/Off), 'Numérico' para leer valores de contadores o sensores analógicos.",
+      "numeric_address": "Dirección Siemens absoluta (ej: 'MW10', 'DB5.DBW4', 'DB1.DBD10').",
+      "numeric_type": "Tipo de dato PLC: Debe coincidir con el autómata (Int, DInt, Real, Word) para decodificar bytes correctamente.",
+      "numeric_operator": "Comparador lógico: Define cuándo se cumple la condición (ej: Valor leído > 50)."
+    },
+    "rule_editor": {
+      "target_rule": "Regla objetivo que se va a vigilar. En modo Basico basta con que esa regla se active. En modo Avanzado se usa como origen para conteos, ventanas y temporalidad.",
+      "min_firings": "Solo en modo Avanzado. Numero minimo de disparos de la regla objetivo dentro de la ventana para que esta condicion sea verdadera.",
+      "max_firings": "Límite de ocurrencias: Si la regla origen se activa más de X veces, se ignora.",
+      "window_sec": "Solo en modo Avanzado. Ventana de tiempo hacia atras donde se cuentan disparos de la regla objetivo.",
+      "debounce_ms": "Estabilización: La condición debe mantenerse VERDADERA continuamente durante este tiempo (ms) antes de disparar. Filtra parpadeos.",
+      "cooldown_sec": "Tiempo muerto: Tras dispararse, esta regla se 'apaga' durante X segundos. Evita spammear alertas consecutivas.",
+      "label": "Alias opcional solo para modo Avanzado. Si lo dejas vacio, se mostrara el nombre real de la regla objetivo.",
+      "mode": "Basico: la condicion se cumple cuando la otra regla entra en activo. Avanzado: cuenta disparos dentro de una ventana y habilita filtros temporales."
+    },
+    "rule_info": {
+      "name": "Identificador único. Será visible en la lista de alarmas y logs. Usa nombres claros (ej: 'Mancha_Grave_Sector1').",
+      "enabled": "Estado: ON/OFF. Esto es para poder desactivar o activar la aparición de la regla. Si lo desactivamos, la regla no saltará, y si lo activamos, la regla puede que salte si se cumplen las condiciones.",
+      "priority": "Actualmente no tiene funcionalidad asociada, simplemente es para nosotros tener de forma visual la prioridad que le damos a la norma, es para saber si es de las importantes o no.",
+      "description": "Campo libre para notas del operador (causa, procedimiento, etc).",
+      "trigger_mode": "Evento: dispara 1 sola vez cuando aparece la mancha (False -> True). Ejemplo: guardar 1 captura cuando se detecta por primera vez.\n\nEstado: está activo mientras haya mancha. Ejemplo: guardaría capturas continuamente mientras dure (muchas, una detrás de otra).",
+      "fire_debounce_ms": "Sin debounce: la regla puede disparar varias veces seguidas y guardar muchas capturas casi iguales.\n\nCon debounce = 1000 ms: después de disparar una vez, se ignora cualquier nuevo disparo durante 1 segundo, aunque la condición siga entrando/saliendo.",
+      "deactivation_hold_sec": "Retardo de apagado para reglas de Estado. Si la condicion deja de cumplirse, la regla seguira activa este numero de segundos antes de apagarse. Con 0, la desactivacion es inmediata."
+    },
+    "actions": {
+      "mute_triggers": "Inhibición: Selecciona qué OTRAS reglas deben ignorarse si esta se activa (prioridad/exclusión mutua).",
+      "mute_duration": "Duración de inhibición: Cuántos segundos permanecerán silenciadas las otras reglas.",
+      "extra_actions": "Efectos secundarios: Enviar señal a PLC, Guardar foto, Mostrar mensaje en pantalla..."
+    },
+    "conditions": {
+      "root_operator": "Operador lógico global: 'AND' (Todas deben cumplirse) / 'OR' (Basta una para que se cumpla).",
+      "negated": "Invertir lógica: Si se marca, la regla se dispara cuando las condiciones NO se cumplen."
+    },
+    "profiles": {
+      "active": "Perfil: Cambia toda la configuración de las reglas, útil para poder operar multiples perfiles."
+    },
+    "rules": {
+      "search": "Filtro rápido: Escribe para encontrar reglas por nombre, etiqueta o tipo.",
+      "filter": "Filtro de vista: Muestra solo reglas habilitadas, deshabilitadas o rotas."
+    },
+    "plc_presets": {
+      "name": "Nombre amigable (ej: 'Linea_1').",
+      "description": "Descripción/nota opcional (solo informativo).",
+      "ip": "Dirección IPv4 del autómata.",
+      "rack_slot": "Dir. Física Siemens (Rack, Slot).",
+      "area": "Ãrea de memoria por defecto (DB, M, Q, I) para no elegirla siempre.",
+      "db_number": "Número de DB por defecto (si aplica).",
+      "default_byte_bit": "Dirección de inicio rápida para nuevas acciones."
+    },
+    "plc_target": {
+      "byte": "Byte destino dentro del área seleccionada (0 = primer byte).",
+      "bit": "Bit dentro del byte (0-7).",
+      "value": "Valor a escribir: 1 (Set) o 0 (Reset)."
+    },
+    "action_editor": {
+      "kind": "Acción: Mensaje (OSD), Snapshot (Disco), PLC (Señal), Bloquear (Lógica).",
+      "message_text": "Texto a mostrar al operario en el video en vivo.",
+      "message_color": "Color de fondo del aviso (Hex).",
+      "message_duration": "Tiempo que el mensaje se queda en pantalla (ms).",
+      "message_opacity": "Opacidad del aviso (0.0 a 1.0). 0 = transparente, 1 = opaco.",
+      "snapshot_label": "Sufijo para el nombre del archivo JPG/JSON.",
+      "snapshot_annotate": "Quemado: Si activo, la imagen guardada tendrá las cajas pintadas. Si no, imagen limpia.",
+      "block_triggers": "IDs de reglas a silenciar.",
+      "block_duration": "Duración del bloqueo (seg).",
+      "manual_level": "Forzar nivel de degradación en lógica interna (uso avanzado).",
+      "plc_preset": "Preset del PLC destino (recomendado). Selecciona aqui en vez de escribir IP/Rack/Slot a mano.",
+      "plc_tag": "Nombre de la señal para logs.",
+      "plc_targets": "Mapas de memoria a escribir.",
+      "plc_advanced": "Editar params de conexión manuales.",
+      "plc_ip": "IP del PLC destino (solo si no usas un preset).",
+      "plc_rack": "Rack de la CPU Siemens (típico: 0).",
+      "plc_slot": "Slot de la CPU Siemens (típico: 1 o 2).",
+      "plc_area": "Ãrea de memoria Siemens: DB (Data Block), M (Merker), I (Inputs), Q (Outputs).",
+      "plc_db": "Número de DB (solo si el área es DB)."
+    },
+    "snapshot": {
+      "label": "Etiqueta/sufijo para el nombre de archivo (ej: 'mancha_grave').",
+      "annotate": "Si esta activo, guarda la imagen con cajas/mascaras dibujadas. Si no, guarda la imagen limpia.",
+      "enabled": "Activa la generación automática de fotos (snapshots).",
+      "require_trigger": "Solo si hay disparo real. Ahorra disco.",
+      "cooldown": "Espera mínima (s) entre fotos."
+    }
+  },
+  "detect_manchas": {
+    "sensitivity": {
+      "conf": "Certeza mínima global (0.00-1.00). Todo lo que tenga menos confianza que esto se descarta absolutamente, es como decir \"Ey, de lo que no tengas al menos una certeza de X%, no te fies y no lo pongas\"",
+      "iou": "Intersección sobre Unión (0.0-1.0). Controla qué tanto deben solaparse dos cajas para fusionarse en una sola. Alto = menos fusión. Lo que podría dar lugar a que una detección que en teoría debería de ser un solo objeto, salga fragmentada. \n\nYo en los casos que he estado probando he visto que entre el 4 y el 15% funciona bien"
+    },
+    "profiles": {
+      "active": "Este es simplemente un atajo que nos sirve para poder cargar un perfil de manera mas comoda y rapida. Los perfiles podemos crearlos en Ajustes>General. \n\nEsto funciona de la siguiente manera:\n\nTenemos un perfil general del que cuelgan tres patas,\n1o Origen y Modelos\n2o RTSP Entrada\n3o RTSP Salida\n\nCuando guardas el perfil general, al que tienes que ponerle nombre, se guardan tambien estas 3 patas, ademas, puedes crear \"perfiles\" de cada una de estas tres patas, para poder combinar de manera mas comoda.\n\n\nEn cuanto a lo de PLC Perfil, simplemente es lo mismo pero con nel perfil de reglas. Se trata unicamente de un atajo, todo esto tambien se puede hacer desde cada apartado.",
+      "calibration_source": "Define de que perfil general se toma la calibracion de area. \"Este perfil\" usa su propia calibracion guardada. Si eliges otro perfil, este perfil usara en vivo la calibracion base y la correccion de area de ese perfil, y la tecla P recalibrara esa fuente."
+    },
+    "models": {
+      "preset": "Combinación guardada de los parámetros que se pueden tocar aquí",
+      "model1_path": "Archivo del Modelo 1 (Principal). Usualmente detector general.",
+      "model2_path": "Archivo del Modelo 2 (Secundario/Refinador).",
+      "enable_m1": "Motor M1: ON/OFF. Apagar si no se necesita para ahorrar VRAM.",
+      "enable_m2": "Motor M2: ON/OFF. Generalmente usado para clasificar recortes del M1."
+    },
+    "source": {
+      "mode": "Entrada de video: RTSP (Cámara IP) o Archivo (Video local).",
+      "video_path": "Ruta del archivo de video para pruebas."
+    },
+    "rtsp_in": {
+      "host": "IP/host de la cámara (ej: 192.168.1.50).",
+      "port": "Puerto RTSP (normalmente 554).",
+      "user": "Usuario de la cámara (si requiere autenticación).",
+      "password": "Contraseña de la cámara (si requiere autenticación).",
+      "path": "Sufijo URL Stream (ej: /h264).",
+      "preset": "Combinación guardada de los parámetros que se pueden tocar aquí"
+    },
+    "rtsp_out": {
+      "enable": "Servidor de Streaming: Habilita ver esta pantalla remotamente vía RTSP.",
+      "url": "Dirección para conectarse a este stream (VLC, OBS).",
+      "codec": "Encoder: 'Auto' intenta NVENC (GPU), 'libx264' usa CPU (más compatible pero lento).\n\nPero no tiene sentido ponerlo en CPU porque entonces el procesamiento iría lentísimo (Por ahora no está 100% implementada la parte de CPU, asi que simplemente no funcionaría)",
+      "transport": "Protocolo: TCP (Fiable), UDP (Rápido).\n\nEsto es la capa de transporte del streming. Si estamos retransmitiendo desde el ordenador de la oficina a muchas máquinas... es recomendable por UDP, si no, es mejor usar TCP",
+      "preset": "Combinación guardada de los parámetros que se pueden tocar aquí"
+    },
+    "visualization": {
+      "show_boxes": "Mostrar rectángulos de detección.",
+      "show_names": "Mostrar etiquetas de clase.",
+      "show_confidence": "Muestra la confianza junto a cada detección (porcentaje o 0-1).",
+      "show_masks": "Rellenar área detectada (segmentación).",
+      "masks_contours": "Solo bordes de la máscara (menos intrusivo).",
+      "retina_masks": "Máscaras HD: Usar resolución completa. Mejora precisión visual pero reduce FPS.",
+      "highlight_tiny": "Indicadores grandes para objetos minúsculos.",
+      "area_label": "Mostrar tamaño medido (valor numérico)."
+    },
+    "settings": {
+      "advanced": {
+        "snapshot_write_interval": "Ciclo de escritura (ms): Frecuencia con la que se vuelcan datos al disco. Subir valor si hay lag de disco.\n\nRecomiendo no tocar",
+        "snapshot_purge_interval": "Auto-limpieza (s): Tiempo de vida de los datos en RAM antes de borrarse.\n\nRecomiendo no tocar",
+        "heartbeat_sent": "Latido Detector -> GUI (Debug timestamp).",
+        "heartbeat_received": "Aquí aparecen los visores que están viendo la retransmisión de lo que detectamos"
+      },
+      "performance": {
+        "mode": "Estrategia de proceso: 'Auto' (recomendado), 'Secuencial' (FIFO estricto), 'Paralelo' (máximo rendimiento; latencia más variable).\n\nRecomiendo no tocar",
+        "auto_skip_frames": "Anti-Lag: Si el procesamiento es lento, aumenta temporalmente el stride de inferencia, reutiliza la ultima deteccion valida y deja pasar frames intermedios para acercarse al FPS objetivo.\n\nSi hay retraso en la imagen y lo que se detecta va por detras de la realidad, recomiendo activar.",
+        "target_fps": "FPS meta para el algoritmo de auto-skip.",
+        "filter_inference": "Optimización: Filtra clases dentro del modelo. Acelera ligeramente si el modelo tiene muchas clases y solo usas pocas. La diferencia es casi inapreciable",
+        "agnostic_nms": "El NMS normal (Agnostic NMS desactivado) solo borra las cajas repetidas si son de la misma clase. Ejemplo: Si hay 5 cajas de \"Mancha\" montadas, deja solo 1 caja de \"Mancha\". Pero si en ese mismo sitio el modelo también dibujó por error una caja de \"SubdecapadoFuerte\", el NMS normal te va a dejar las dos (una Mancha y un SubdecapadoFuerte encimados) porque dice: \"Como son clases distintas, no me meto, las dejo ahí por si acaso\".\n\nSi marcas la casilla Agnostic NMS (\"Agnóstico\" = \"me da igual de qué religión seas\"): El sistema ignora de qué clase son las cajas. Si ve dos cajas (o máscaras) montadas la una sobre la otra, sin importar si una dice \"Mancha\" y la otra dice \"SubdecapadoFuerte\", va a mirar quién tiene la Confianza más alta y va a borrar a la otra sin piedad. Se queda solo con el ganador absoluto del trozo de imagen.",
+        "half_precision": "FP16 (half): usa 16 bits en GPU. Suele acelerar y reducir VRAM en NVIDIA  (Tensor Cores), pero también es cierto que la precisión puede ser menor. Si ves fallos raros, desactívalo.",
+        "enable_m1": "Habilita/deshabilita el motor M1 (modelo principal). Apágalo para ahorrar VRAM si no se usa.",
+        "enable_m2": "Habilita/deshabilita el motor M2 (modelo secundario/refinador). Apágalo para ahorrar VRAM si no se usa.",
+        "stride_global": "Si lo pones en 1, el modelo analiza cada frame que llega del vídeo. Si lo pones en 2, analiza uno de cada dos; si lo pones en 3, uno de cada tres, y así sucesivamente.\n\nReduce la carga de trabajo de tu tarjeta gráfica (GPU) de forma fija. En los frames que \"salta\", el programa simplemente reutiliza el último resultado de detección conocido para mantener la fluidez visual sin gastar potencia extra.\n\nÚsalo si sabes que tu ordenador va forzado y quieres liberar recursos de forma permanente, o si el objeto que detectas se mueve lento y no necesitas analizar 25 imágenes por segundo.",
+        "stride_m2": "Salto de X frames escaneo para M2.",
+        "imgsz_m1": "Resolución interna de inferencia (px). Debe ser múltiplo de 32. Lo ideal es igualar el tamaño de entrenamiento (ej: 1280). Que de hecho, es el tamaño al que recomiendo entrenar los modelos. Y si hubiese problemas de que el programa se peta, bajar a 1080 x 1080.\n\nSi entrenamos cuadrado, que es lo que recomiendo también, entonces tenemos que poner manualmente en el M1 Ancho y en el M1 Largo la misma resolución, es decir 1280 x 1280.",
+        "imgsz_m2": "Resolución interna de inferencia (px). Debe ser múltiplo de 32. Lo ideal es igualar el tamaño de entrenamiento (ej: 1280). Que de hecho, es el tamaño al que recomiendo entrenar los modelos. Y si hubiese problemas de que el programa se peta, bajar a 1080 x 1080.\n\nSi entrenamos cuadrado, que es lo que recomiendo también, entonces tenemos que poner manualmente en el M1 Ancho y en el M1 Largo la misma resolución, es decir 1280 x 1280.",
+        "max_det": "Tope de detecciones por frame. Limita la salida del modelo para proteger la memoria y que esta no colapse cuando vengan ráfagas de cientos de detecciones posibles.",
+        "topk_draw": "Visualización: Solo dibuja las N mejores detecciones (más confianza) para no saturar la pantalla.",
+        "chart": "Monitor de recursos en tiempo real.",
+        "perftrace_enabled": "Modo Debug: Genera logs masivos de tiempos de ejecución (JSON Trace). NO usar en producción (llena el disco). Esto es una herramienta para el programador, simplemente para que tenga un montón de datos de lo que está sucediendo en tiempo real y así pueda arreglar algún problema... Es como una radiografía casi completa del programa.",
+        "perftrace_path": "Ruta del archivo de trazas/tiempos (perf trace) que se está escribiendo."
+      },
+      "appearance": {
+        "line_thickness": "Grosor de líneas y cajas (px).",
+        "font_scale": "Escala de texto (labels y %).",
+        "area_scale": "Escala del texto del área/medidas."
+      },
+      "sectors": {
+        "runtime_mode": "Define si la sectorizacion esta activa de verdad o solo oculta. ACTIVO = calcula sectores y los dibuja. SOLO_VISUAL_OFF = mantiene la logica de sectores y restricciones, pero no pinta la malla. OFF_COMPLETO = desactiva la logica de sectores y tambien su dibujo, esto ultimo afecta a las reglas PLC si hay alguna que filtra por sector.",
+        "show_sectorization": "Grid: Dibuja las líneas de división de sectores, es redundante ya que esto también se puede hacer desde el Modo operativo poniendo SOLO_VISUAL_OFF. Es decir, que esto solo dibuja, pinta... si lo desactivas, la sectoirzación sigue funcionando pero sin verse.",
+        "show_labels": "Muestra el ID del sector (0, 1, 2...). Es solo un cambio visual",
+        "show_band_border": "Dibuja los límites detectados del material. De nuevo, solo es un cambio visual",
+        "line_opacity": "Transparencia de líneas guía.",
+        "line_width": "Grosor de las líneas guía (px).",
+        "border_top": "Clase M1 usada como ancla para el borde Superior.",
+        "border_bottom": "Clase M1 usada como ancla Inferior.",
+        "border_left": "Clase M1 usada como ancla para el borde izquierdo.",
+        "border_right": "Clase M1 usada como ancla para el borde derecho.",
+        "grid_mode": "Geometría: 'Malla' (Matriz fija), 'Perspectiva' (Se adapta a la forma del material).",
+        "grid_verticals": "Columnas de la cuadrícula.",
+        "grid_horizontals": "Número de filas de la cuadrícula (divisiones horizontales).",
+        "perspective": "Corrección trapezoidal automática (sigue los bordes).",
+        "presets_select": "Configuraciones de sectores.",
+        "advanced": {
+          "stability": "Amortiguación (px): Cuánto debe moverse el borde real para actualizar la malla. Evita 'tembleque' de la imagen.",
+          "fail_mode": "Fallo de anclaje: Qué hacer si no se detectan bordes ('Last Known' mantiene posición anterior).",
+          "margin": "Margen de seguridad (px): Reduce virtualmente el área de detección ignorando los bordes extremos del material.",
+          "alpha": "Filtro temporal (0-1): 0.1 reacción lenta/suave, 0.9 reacción instantánea/nerviosa. \n\nRecomiendo no tocar",
+          "curved_edges": "Grid Flexible: Permite que las líneas de división se curven siguiendo deformaciones del material.",
+          "curve_bins": "Resolución de la curva (puntos de control).",
+          "padding": "Ajuste fino del ROI (px). Expande o reduce el área de trabajo para incluir/excluir bordes.",
+          "quant_step": "Ajuste de coordenadas (px). Recomiendo tenerlo al máximo",
+          "debug_overlay": "Datos técnicos sobre la imagen, esto lo que hace es mostrar el dibujo del calculo de la delimitación de la malla.",
+          "render_restriction_mode": "Controla solo como se dibujan en pantalla las restricciones por clase. Estricto = aplica el recorte visual tal cual. Sin restricciones visuales = no recorta el dibujo por restricciones de clase. Excepto clases de borde = aplica el recorte, pero siempre deja visibles las clases usadas para delimitar la banda."
+        }
+      }
+    }
+  },
+  "trainer": {
+    "setup": {
+      "install_deps": "Instala/actualiza dependencias del pipeline (Ultralytics, ONNX/TensorRT, etc.). Puede tardar. Si se actualiza algo, reinicia el trainer antes de entrenar/exportar para evitar inconsistencias.",
+      "download_model": "Acción antigua. En el flujo actual se recomienda importar modelos locales con el botón 'Importar modelo local'.",
+      "import_model": "Importa uno o varios archivos .pt/.yaml desde tu PC al catálogo local. Si hay duplicados, podrás reemplazar, renombrar o cancelar."
+    },
+    "data": {
+      "mode_coco": "COCO: convierte Label Studio a dataset YOLO de forma automatica.",
+      "json_path": "Export de Label Studio en JSON/NDJSON con anotaciones de segmentación.",
+      "images_dir": "Carpeta donde están las imágenes originales referenciadas por el JSON. Se copiarán al dataset YOLO (train/val).",
+      "negatives_dir": "Opcional: carpeta con imágenes sin anotación. Se añaden como negativos para reducir falsos positivos. La idea es que no solo es importante decirle al programa qué tiene que detectar, sino que también es importante decirle qué no tiene que detectar... Y por eso existe este apartado, para entregarle esas imágenes. \n\nEs importante que usemos el programa que he creado para aislar la banda, solo queremos darle imágenes PNG de la banda de acero.",
+      "negatives_absent_labels": "Lista separada por comas con clases que NO aparecen en la carpeta de negativos. Importante: en YOLO un .txt vacío se interpreta como 'no hay ninguna clase', así que esta lista debe cubrir todas las clases seleccionadas.",
+      "negatives_absent_use_selected": "Rellena automáticamente las clases ausentes con las clases que tienes marcadas para entrenar.",
+      "browse_json": "Selecciona el archivo JSON/NDJSON exportado desde Label Studio.",
+      "browse_images": "Selecciona la carpeta donde están las imágenes originales (referenciadas por el JSON).",
+      "browse_negatives": "Selecciona la carpeta de negativos (imágenes sin anotación).",
+      "load_labels": "Analiza el JSON y lista las etiquetas/clases encontradas para que selecciones cuáles exportar.",
+      "labels_select": "Qué etiquetas del JSON se convertirán a clases YOLO. Lo no seleccionado se ignora.",
+      "prepare_dataset": "Convierte Label Studio -> YOLO-Seg y genera `images/`, `labels/` y `data.yaml`.",
+      "geoms": "Tipo de geometría a convertir: Brush (RLE), Polygon (puntos) o Both (ambas). Si tu proyecto mezcla tipos, usa Both.",
+      "geoms_brush": "Convierte anotaciones tipo Brush/BrushLabels (RLE) a contornos/polígonos.",
+      "geoms_polygon": "Convierte anotaciones tipo PolygonLabels (lista de puntos) a polígonos YOLO.",
+      "geoms_both": "Acepta Brush + Polygon en la misma exportación (más lento, pero más compatible).",
+      "val_split": "Porcentaje para validación (0.0-0.5 típico). Ej: 0.2 = 20% val y 80% train.\n\nSiempre hay que poner algo, si no, no va a funcionar.",
+      "seed": "Semilla aleatoria para repartir train/val de forma reproducible."
+    },
+    "train": {
+      "imgsz": "Resolución de entrenamiento (px). Con `rect` apagado se usa un solo lado cuadrado. Con `rect` encendido aparecen ancho y alto. Siempre se redondea a múltiplos de 32.",
+      "rect_train": "Activa entrenamiento con resolución rectangular fija y muestra campos de ancho + alto. Si está apagado, el entrenamiento usa resolución cuadrada.",
+      "epochs": "Número de épocas. Más épocas = más tiempo. Por cada epoch/iteración, el programa aprende a detectar con X precisión, a medida que vamos pasando epoch se supone que el programa debería de detectar mejor porque va a la siguiente iteración habiendo aprendido de los conocimientos de la anterior, entonces en la teoría cada vez va aprendiendo más, pero en la práctica puede haber un epoch por ejemplo el epoch 25 que sea mejor que el epoch 30, por eso cuando se exporta el modelo best.pt nos quedamos con el que mejor parámetros haya dado, no con el último... También puede ser que haya un momento en el que a pesar de ir iterando, el modelo no aprenda más, porque la red neuronal no tiene nada más que aprender... Lo normal es ver durante las primeras 20 epoch cómo el programa va mejorando bastante y a partir de ahí poco a poco hasta cierto punto... Depende mucho de la variedad de imágenes que le demos... Si le damos muchas imágenes etiquetadas con cosas similares, lo más seguro es que pronto deje de aprender más, y si le damos muchas imágenes diversas, lo normal es que podamos exprimir mejor los datos que tenemos... Es decir, que es super importante darle al entrenador una variedad grande de imágenes, tanto de un mismo caso y casos similares así como de casos distintos... Para mi no tiene sentido pasar de 120 epochs, incluso me han salido muchos entrenamientos buenos con tan solo 60 epochs.",
+      "device": "Este programa también puede ser usado en un ordenador que no tenga GPU, pero tardaría bastante en procesar y acabar el entrenamiento... Este parámetro acepta dos valores, el primero es el 0, que va a hacer que el entrenamiento se lleve a cabo con la GPU, y el segundo valor es el 1, que va a hacer que el entrenamiento se lleva a cabo con CPU, lo cual no tiene sentido práctico ya que tardaría una barbaridad...",
+      "version": "Familia del modelo (Ultralytics). Normalmente usa la misma con la que has entrenado el resto del proyecto.",
+      "size": "Tamaño del modelo: n/s/m/l/x. Más grande = más precisión potencial, pero mucha más VRAM y menos velocidad.",
+      "start": "Inicia el entrenamiento con la configuración actual y el dataset preparado.",
+      "batch": "El parámetro **`batch`** define cuántas imágenes se procesan simultáneamente en cada paso del entrenamiento. En este trainer puede tomar tres tipos de valores: un **entero**, **`-1`**, o un **decimal**. Si se usa un **entero** (por ejemplo `8`), el modelo procesará exactamente ese número de imágenes por iteración. Si se usa **`-1`**, se activa **AutoBatch**, donde Ultralytics calcula automáticamente el mayor batch posible que quepa en la VRAM disponible para maximizar el rendimiento. Si se introduce un **decimal** como `0.7`, se interpreta como un **porcentaje de memoria GPU a utilizar** (en este caso ~70% de la VRAM), y el sistema calcula el batch máximo que cabe dentro de ese límite. Procesar **más imágenes por iteración suele ser mejor** porque permite aprovechar mejor la GPU (que está diseñada para cálculos paralelos), reduce el número total de pasos necesarios para recorrer el dataset y produce gradientes más estables al promediar la información de varias imágenes, lo que normalmente acelera el entrenamiento y lo hace más consistente, siempre que la memoria de la GPU lo permita.",
+      "workers": "El parámetro **`workers`** indica **cuántos procesos de la CPU se usan para cargar y preparar las imágenes mientras la GPU entrena**. Estos procesos leen las imágenes del disco, las redimensionan y aplican augmentations antes de enviarlas al modelo. Si hay **muy pocos workers**, la GPU puede quedarse esperando datos y el entrenamiento se vuelve más lento. Si hay **varios workers**, las imágenes se preparan en paralelo y la GPU trabaja de forma continua, lo que hace que el entrenamiento sea más rápido. Normalmente se usa **aproximadamente la mitad de los núcleos de la CPU** para mantener un buen equilibrio entre velocidad y uso de recursos.",
+      "mask_ratio": "El **`mask_ratio`** controla la **resolución a la que el modelo procesa las máscaras de segmentación durante el entrenamiento**. En lugar de usar siempre la máscara a resolución completa, el modelo la reduce dividiendo su tamaño por ese valor para ahorrar memoria y acelerar el entrenamiento. Por ejemplo, si se entrena con `imgsz = 1280` y `mask_ratio = 2`, las máscaras se utilizan internamente a aproximadamente **640 px de resolución**. Esto **no cambia la resolución de las imágenes ni la inferencia del modelo**, que seguirá usando el tamaño definido por `imgsz`; solo afecta a cómo se calculan las máscaras durante el aprendizaje. Un valor más bajo mantiene más detalle en los contornos pero consume más VRAM y tiempo de entrenamiento, mientras que valores más altos son más rápidos pero pueden reducir ligeramente la precisión de los bordes de la máscara.",
+      "overlap_mask": "Aconsejo tenerlo desactivado en la mayoría de casos, salvo que en un mismo área tengamos que dejar convivir dos clases. Es decir, si está desactivado, damos por hecho que no puede haber solapamiento, y que dentro de lo que cabe, la imágen va a ser \"Estática\" en el sentido de que los objetos siempre estarán en una misma posición, pueden variar, pero no va a haber un objeto donde sí tiene que haber otro... En cambio si lo activamos, permitimos que un mismo objeto pueda llegar a ser varias cosas.",
+      "preset_low_vram": "Aplica una configuración conservadora para reducir VRAM/RAM (batch, imgsz, etc.).",
+      "run_dir": "Carpeta de salida para `runs/` (pesos, logs, resultados).",
+      "browse_run_dir": "Elige la carpeta donde se guardarán los resultados del entrenamiento.",
+      "engine_auto_export": "Si está activo, al terminar el entrenamiento se exporta automáticamente el `best.pt` a `.engine`.",
+      "engine_export_now": "Exporta a `.engine` usando el `.pt` seleccionado. Si no hay selección, usa el último `best.pt` disponible.",
+      "engine_ckpt_path": "Ruta opcional a un checkpoint `.pt` para exportar sin depender del último entrenamiento.",
+      "engine_ckpt_browse": "Selecciona manualmente un archivo `.pt` para exportarlo a `.engine`.",
+      "engine_imgsz": "Resolución del `.engine`. Puede ser cuadrada o rectangular. En rectangular usa el tamaño real de cámara.",
+      "engine_dynamic": "Activa shapes dinámicos en el engine. Más flexible para tamaños variables, pero suele penalizar algo de rendimiento.",
+      "engine_fp16": "Exporta en FP16 si la GPU lo soporta. Reduce memoria y normalmente acelera inferencia.",
+      "engine_device": "GPU usada para construir el `.engine` (normalmente `0`).",
+      "early_stop": "A veces el entrenamiento se queda estancado, ya sea por el dataset de imágenes que le estemos dando, o por los valores que hayamos configurado a la hora de entrenar el modelo. La idea del early_stop es poder decir \"Si en X epochs no has mejorado practicamente nada, finaliza el entrenamiento y dame ya el modelo de visión artificial\", esto nos permite no perder tiempo a la hora de entrenar, además, que cuanto antes \"capturemos/guardemos\" el modelo de visión artificial, mejor ya que durante el entrenamiento podría ocurrir un overload de memoria y echarnos a perder todo el proceso anterior... Es decir, que si no mejora, lo mejor es terminar.",
+      "plot_loss": "Pérdida (Training vs Validation Loss).\nEsta gráfica muestra el error del modelo durante el entrenamiento. La training loss indica cuánto se equivoca el modelo con las imágenes con las que está aprendiendo, y la validation loss mide ese error en imágenes que no ha visto durante el entrenamiento. Para que el entrenamiento sea saludable, ambas curvas deben bajar con las épocas y mantenerse relativamente cercanas. Si la training loss sigue bajando pero la validation loss empieza a subir, significa que el modelo está sobreajustando (overfitting) y está memorizando el dataset en lugar de aprender patrones generales.",
+      "plot_map": "Rendimiento (mAP).\nEl mAP (mean Average Precision) mide qué tan bien el modelo detecta los objetos o regiones que le interesan. Es la métrica principal en detección y segmentación y toma valores entre 0 y 1, donde valores más altos indican mejores resultados. Durante un entrenamiento exitoso, el mAP debería subir progresivamente a medida que avanzan las épocas y luego estabilizarse, señal de que el modelo ha aprendido lo máximo que puede del dataset. Si el mAP se queda muy bajo o no mejora con las épocas, normalmente indica problemas en el dataset, en el tamaño del modelo o en los parámetros de entrenamiento.",
+      "plot_pr": "Balance (Precision vs Recall).\nEsta gráfica refleja el equilibrio entre detectar correctamente los objetos y evitar falsas detecciones. La precision mide qué proporción de las detecciones que hace el modelo son correctas (cuantas menos falsas alarmas haya, mayor será la precision), mientras que el recall mide qué porcentaje de los objetos reales el modelo logra detectar (cuantos menos objetos se le escapen, mayor será el recall). Un entrenamiento exitoso busca que ambos valores sean altos y relativamente equilibrados, lo que indica que el modelo detecta la mayoría de los objetos sin generar demasiadas falsas alarmas.",
+      "model_search": "Filtro rápido por nombre del modelo dentro del catálogo.",
+      "model_selector": "Modelo (arquitectura/familia) sobre el que vas a entrenar.",
+      "weight_selector": "Peso asociado al modelo seleccionado. Solo muestra tamaños disponibles (n/s/m/l/x).",
+      "model_refresh": "Reescanea carpeta de modelos y sincroniza el catálogo (añade nuevos y limpia rotos).",
+      "model_import": "Asistente en 2 pasos: crea/elige modelo y asocia un peso .pt (n/s/m/l/x). Si hay duplicado, puedes reemplazar o renombrar.",
+      "model_open_folder": "Abre la carpeta exacta donde el trainer guarda y lee los modelos/pesos.",
+      "model_rename": "Permite cambiar solo el nombre visible del modelo.",
+      "model_delete": "Elimina pesos del modelo seleccionado. Se abre una lista con checkboxes para elegir qué pesos borrar.",
+      "arena_mode": "Modo Arena ejecuta una cola de pares Modelo+Peso en secuencia con los mismos parámetros de train. No ejecuta en paralelo.",
+      "arena_root": "Ruta base donde Arena creará: entrenamientos/fecha/arena_hora/modelo/peso.",
+      "arena_add_pair": "Añade a la cola el par Modelo+Peso actualmente seleccionado. No se permiten duplicados.",
+      "arena_start": "Valida dataset, cola y ruta; luego toma una foto fija de parámetros de entrenamiento/export y arranca la sesión secuencial.",
+      "arena_stop": "Detiene Arena al cerrar la iteración actual. No corta a mitad de entrenamiento/export.",
+      "arena_resume": "Si el programa se cerró en mitad de Arena, al abrir reanuda automáticamente desde el punto de fallo.",
+      "arena_queue_edit": "Mientras Arena corre, solo se editan elementos pendientes. El actual y finalizados quedan bloqueados.",
+      "arena_watchdog": "Watchdog de robustez: train 45 min sin progreso y export 20 min sin progreso. Si se atasca, reintenta y continúa.",
+      "arena_ranking": "Resumen final con ranking multicriterio: mAP50-95, mAP50, precision, recall y val_loss.",
+      "copy_logs": "Copia todo el contenido del panel de logs al portapapeles para compartir incidencias o guardar trazas.",
+      "train_busy": "Mientras hay un entrenamiento en curso, el botón Entrenar queda bloqueado para evitar ejecuciones duplicadas."
+    },
+    "export": {
+      "ckpt": "Checkpoint de PyTorch (best.pt). Importante: un .engine no se puede re-exportar; solo sirve para inferencia.",
+      "browse_ckpt": "Selecciona el checkpoint .pt a exportar. Debe ser PyTorch (no .onnx ni .engine).",
+      "use_last_best": "Rellena el checkpoint con el último `best.pt` generado por el training (si existe).",
+      "imgsz": "Resolución de exportación a TensorRT. Si exportas con tamaño fijo (dynamic OFF), en inferencia debe coincidir exactamente (ej: 1280x1280).",
+      "device": "GPU usada para exportar/build del engine (normalmente `0`).",
+      "fp16": "FP16: suele ser más rápido y consumir menos VRAM en NVIDIA. Puede variar ligeramente la precisión.",
+      "dynamic_shapes": "Dynamic shapes: permite varias resoluciones de entrada en el .engine. Evita errores por tamaño distinto, pero tarda más en construir y puede consumir más memoria.",
+      "export_engine": "Exporta a TensorRT .engine (build). Puede tardar bastante; no cierres la consola mientras trabaja."
+    }
+  }
+}

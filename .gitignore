@@ -1,0 +1,25 @@
+# Entornos y archivos generados
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+*.bak
+.mrb_projects_tasks.json*
+config/*.json
+!config/tooltips.json
+config/logs/
+data/
+resultados/
+runs/
+datasets/
+backups/
+*.mp4
+*.avi
+*.mkv
+*.pdf
+*.engine
+*.onnx
+# Evita añadir modelos adicionales por accidente
+models/*
+!models/best.pt
